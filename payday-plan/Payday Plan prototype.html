@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payday Plan prototype</title>
+<meta name="claude:search" content="A clickable mobile prototype of a payday-led investing flow for first-time investors aged 21–25, built with accessibility in mind. The user enters a pay date, money left and a goal, sees an illustrative plan, sets a payday reminder or AutoPay, optionally books a free intro call with seven questions, then tries a payday check-in with a failed-payment case. Light theme by default with an optional dark mode, dummy data. Similar to a goal-based SIP setup flow.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#15181c;--mut:#4f575f;--line:#c9ced4;--acc:#4a4fe0;--on:#fff;--chip:#eceef2;--warn:#a8470a;--up:#067647;--dn:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0a0b0d;--card:#14171a;--tx:#f1f3f5;--mut:#a3abb3;--line:#3a4047;--acc:#9a9eff;--on:#0a0b1f;--chip:#1c2024;--warn:#ff9d5c;--up:#4fd1a5;--dn:#ff9d5c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.rb{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--chip);color:var(--mut);font-size:.8125rem;padding:8px 14px;text-align:center;border-bottom:1px solid var(--line)}
+main{flex:1;padding:18px 18px 8px}
+h1{font-size:1.6rem;line-height:1.2;margin:6px 0 8px;letter-spacing:-.01em}
+h1:focus{outline:none}
+h2{font-size:1.0625rem;margin:20px 0 8px}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}
+.sm{font-size:.875rem}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{background:none;border:0;color:var(--tx);font:inherit;min-height:44px;min-width:44px;padding:8px 6px;cursor:pointer}
+.step{margin-left:auto;font-size:.875rem;color:var(--mut)}
+.dots{display:flex;gap:5px}
+.dot{width:16px;height:4px;border-radius:2px;background:var(--line)}
+.dot.on{background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{background:var(--chip);color:var(--tx);border:2px solid transparent;border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;cursor:pointer}
+.chip.on{border-color:var(--acc);font-weight:700}
+.chip.on::before{content:"\2713\00a0"}
+.btn{display:block;width:100%;background:var(--acc);color:var(--on);border:2px solid var(--acc);border-radius:12px;padding:12px;min-height:48px;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}
+.btn.sec{background:none;color:var(--acc);border-color:var(--line)}
+.btn.dis{opacity:.55;cursor:not-allowed}
+.lnk{background:none;border:0;color:var(--mut);font:inherit;font-size:.875rem;text-decoration:underline;cursor:pointer;min-height:44px;padding:8px 10px}
+.fld{margin:4px 0 12px}
+label{display:block;font-weight:600;margin:0 0 6px}
+input[type=text]{width:100%;background:var(--chip);color:var(--tx);border:1px solid var(--tx);border-radius:12px;padding:12px;min-height:48px;font:inherit;font-size:1.25rem}
+input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--acc)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+label.row{font-weight:400;margin:0;min-height:44px;cursor:pointer}
+.note{border-left:4px solid var(--warn);padding:8px 12px;background:var(--chip);border-radius:0 8px 8px 0;font-size:.9375rem;margin:8px 0 12px}
+.big{font-size:2.2rem;font-weight:700;letter-spacing:-.02em}
+.stage{display:flex;gap:6px;font-size:.8125rem;color:var(--mut);margin:8px 0 0;padding:0;list-style:none}
+.stage li{flex:1;border-top:4px solid var(--line);padding-top:4px}
+.stage li.on{border-color:var(--acc);color:var(--tx);font-weight:700}
+.lock{background:linear-gradient(160deg,#1d2140,#0c0e1d);color:#fff;border-radius:22px;padding:34px 16px 20px;margin-bottom:12px;text-align:center}
+.lock .t{font-size:3.4rem;font-weight:300;line-height:1}
+.ntf{background:rgba(255,255,255,.18);border-radius:16px;padding:14px;text-align:left;margin-top:26px;cursor:pointer;border:0;color:#fff;font:inherit;width:100%}
+.stp{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0}
+.stp button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--chip);color:var(--tx);font-size:1.5rem;cursor:pointer}
+.foot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding:6px 10px 14px;border-top:1px solid var(--line);margin-top:10px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ph{width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--acc),#8ad3c4,var(--acc));flex:none}
+.top h1.t{font-size:1.4rem;margin:0}
+.live{width:8px;height:8px;border-radius:50%;background:var(--up);flex:none}
+.ic{margin-left:auto;display:flex;gap:2px;align-items:center}
+.ic button{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--tx);cursor:pointer;display:grid;place-items:center}
+.ic .av{background:var(--chip);font:inherit;font-weight:700;font-size:.875rem}
+.tick{display:flex;gap:18px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--line);font-size:.875rem;white-space:nowrap}
+em.up,em.dn{font-style:normal;font-weight:600}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -18px 14px;padding:0 14px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:inherit;font-weight:600;min-height:44px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-current=page]{color:var(--tx);border-bottom-color:var(--acc)}
+.ban{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.ban h2{margin:2px 0 6px}
+.ban .big{display:block;font-size:2.6rem;line-height:1.05}
+.bic{position:absolute;right:14px;top:14px;color:var(--acc)}
+.bic svg{width:40px;height:40px}
+.brow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.brow .btn{width:auto;flex:1 1 150px;margin-top:0}
+.rv{display:flex;gap:12px;overflow-x:auto;margin-bottom:16px}
+.rv button{background:none;border:0;color:var(--tx);font:inherit;font-size:.875rem;text-align:center;min-width:80px;cursor:pointer;padding:4px}
+.lg{width:52px;height:52px;border-radius:14px;background:var(--chip);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;margin:0 auto 4px}
+.pop{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pop button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+.px{font-size:1.25rem;font-weight:700;margin:6px 0 2px}
+.bnav{display:flex;justify-content:space-around;position:sticky;bottom:0;margin:16px -18px 0;background:var(--card);border-top:1px solid var(--line);padding:4px 0}
+.bnav button{background:none;border:0;color:var(--mut);font:inherit;font-size:.8125rem;min-height:52px;min-width:70px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.bnav button[aria-current=page]{color:var(--acc);font-weight:700}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+dd{margin:0 0 8px}
+h1 .big{display:block;font-size:3.2rem;line-height:1.05}
+.help{text-align:center;padding:2px 18px}
+.help .lnk{color:var(--tx);font-weight:600}
+button:focus-visible,input:focus-visible,summary:focus-visible,.tick:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.row:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+@media (forced-colors:active){.chip.on,.dot.on{outline:2px solid Highlight}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="rb">Prototype with dummy data. Not an official Groww product. Not investment advice.</header>
+<main id="m"></main>
+<aside class="help" aria-label="Help"><button type="button" class="lnk" data-a="go" data-v="call">Not sure what to do? Speak to one of our qualified advisors</button></aside>
+<nav class="foot" aria-label="Prototype shortcuts"><button type="button" class="lnk" data-a="go" data-v="home">Home</button><button type="button" class="lnk" data-a="go" data-v="push">Payday moment</button><button type="button" class="lnk" data-a="reset">Restart</button><button type="button" class="lnk" data-a="theme">Light or dark</button></nav>
+</div>
+<script>
+const S={out:'',det:false,days:12,s:'home',h:[],pay:null,custom:'',left:'',goal:null,yrs:5,amt:0,dest:'topup',remind:true,auto:false,slot:null,q1:null,q2:null,q3:null,q4:null,q5:null,q6:null,q7:null,ok:false,fail:false};
+const M=document.getElementById('m');
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const fv=(x,y)=>{const r=.08/12,n=y*12;return x*((Math.pow(1+r,n)-1)/r)};
+const dayOk=()=>+S.custom>=1&&+S.custom<=31;
+const QS=[['q1','If your investment fell 10% in a month, you would',['Wait it out','Add more','Sell some','Not sure']],['q2','How do you usually decide what to buy?',['Ask family or friends','Read or watch online','Compare myself','No idea where to start']],['q3','Checking your investments usually makes you feel',['Calm','Curious','Anxious','I avoid looking']],['q4','When money is left at month end, you usually',['Spend it','Keep it in the bank','Invest it','Not sure']],['q5','Which sounds more like you?',['I’d rather earn less and sleep well','I can take ups and downs for more growth','It depends on the goal']],['q6','When a friend shares a hot tip, you',['Try it quickly','Check it first','Ask family','Ignore it']],['q7','What worries you most about investing?',['Losing money','Choosing wrong','Hidden charges','Not having time']]];
+const steps=['pay','left','goal','plan','setup'];
+const valid=()=>!!({pay:S.pay&&(S.pay!=='Other'||dayOk()),left:+S.left>0,goal:S.goal,plan:S.amt>0,setup:S.remind||S.auto,call:S.slot&&QS.every(q=>S[q[0]])&&S.ok})[S.s];
+const msg=()=>{const s=S.s;if(s==='pay')return S.pay?'Enter a day from 1 to 31 to continue.':'Choose a pay date to continue.';if(s==='left')return 'Enter a rough amount to continue.';if(s==='goal')return 'Pick a goal to continue.';if(s==='plan')return 'Choose an amount to continue.';if(s==='setup')return 'Turn on at least one option to continue.';const n=QS.filter(q=>!S[q[0]]).length;return 'Still needed: '+[!S.slot&&'a time',n&&n+(n>1?' more answers':' more answer'),!S.ok&&'your OK to share answers'].filter(Boolean).join(', ')+'.'};
+const chip=(l,a,v,on)=>`<button type="button" class="chip${on?' on':''}" aria-pressed="${!!on}" data-a="${a}" data-v="${v}">${l}</button>`;
+const btn=(a,t,o={})=>`<button type="button" class="btn${o.sec?' sec':''}${o.dis?' dis':''}" data-a="${a}"${o.v?` data-v="${o.v}"`:''}${o.id?` id="${o.id}"`:''}${o.dis?' aria-disabled="true" aria-describedby="hint"':''}>${t}</button>`;
+const nextBtn=(t,a='next')=>`<p class="sm mut" id="hint" aria-live="polite">${valid()?'':msg()}</p>`+btn(a,t,{id:'nx',dis:!valid()});
+const bar=()=>{const i=steps.indexOf(S.s);return `<div class="bar"><button type="button" class="back" data-a="back" aria-label="Back to the previous step">‹ Back</button><span class="step">Step ${i+1} of 5</span><span class="dots" aria-hidden="true">${steps.map((_,k)=>`<span class="dot${k<=i?' on':''}"></span>`).join('')}</span></div>`};
+const backOnly='<div class="bar"><button type="button" class="back" data-a="back" aria-label="Back to the previous step">‹ Back</button></div>';
+const H1=t=>`<h1 id="h1" tabindex="-1">${t}</h1>`;
+const payLabel=()=>S.pay==='Other'?(S.custom?S.custom+'th':'your pay date'):(S.pay||'payday');
+const goalLabel=()=>S.goal&&S.goal!=='Not sure yet'?S.goal.toLowerCase():'your goal';
+const tg=(k,t,d,x='')=>`<div class="card"><label class="row"><span><b>${t}</b><br><span class="mut sm">${d}</span></span><input type="checkbox" data-a="tg" data-v="${k}" ${S[k]?'checked':''}></label>${x}</div>`;
+function ill(){const x=S.amt;if(!(x>0))return '<p class="mut sm">Pick an amount to see an illustration.</p>';const n=S.yrs*12;return `<div class="card"><div class="mut sm">Your plan in numbers</div><p style="margin:4px 0">You’d put in ${inr(x*n)} over ${S.yrs} years.</p><p class="mut sm" style="margin:0">This shows what you put in, not what it could become. Returns can’t be promised and can be negative.</p></div>`}
+const ico=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const mv=n=>`<em class="${n<0?'dn':'up'}">${n<0?'−':'+'}${Math.abs(n).toFixed(2)}%</em>`;
+const tab=(l,cur)=>`<button type="button"${cur?' aria-current="page"':''} data-a="${cur?'go':'out'}" data-v="${cur?'home':l}">${l}</button>`;
+const nv=(l,svg,cur)=>`<button type="button"${cur?' aria-current="page"':''} data-a="${cur?'go':'out'}" data-v="${cur?'home':l}">${ico(svg)}${l}</button>`;
+const rvi=(i,n,pc)=>`<button type="button" data-a="out" data-v="${n}"><span class="lg" aria-hidden="true">${i}</span>${n}<br>${mv(pc)}</button>`;
+const pop=(i,n,pr,ch,pc)=>`<button type="button" data-a="out" data-v="${n}"><span class="lg" style="margin:0 0 10px" aria-hidden="true">${i}</span><div>${n}</div><div class="px">${pr}</div><em class="${ch<0?'dn':'up'}">${ch<0?'−':'+'}${Math.abs(ch).toFixed(2)} (${Math.abs(pc).toFixed(2)}%)</em></button>`;
+function homeView(){const d=S.days,dd=d===1?'day':'days';
+return `<header class="top"><span class="ph" aria-hidden="true"></span><div><h1 id="h1" tabindex="-1" class="t">Stocks</h1><div class="sm mut" style="display:flex;align-items:center;gap:6px"><span class="live" aria-hidden="true"></span>US market open</div></div><div class="ic"><button type="button" aria-label="Search" data-a="out" data-v="Search">${ico('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}</button><button type="button" aria-label="Assistant" data-a="out" data-v="Assistant">${ico('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>')}</button><button type="button" class="av" aria-label="Profile, MF" data-a="out" data-v="Profile">MF</button></div></header>
+<div class="tick" tabindex="0" role="group" aria-label="Market indices"><span><b>NIFTY 50</b> 25,666.70 <em class="dn">−233.90</em></span><span><b>NASDAQ 100</b> 26,029.34 <em class="up">+300.87</em></span></div>
+<nav class="tabs" aria-label="Stocks sections">${tab('Explore',1)}${tab('Holdings')}${tab('Positions')}${tab('Orders')}</nav>
+<section class="ban" aria-labelledby="bh"><div class="bic" aria-hidden="true">${ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}</div><div class="sm mut">Your investing</div><h2 id="bh">${d>0?`<span class="big">${d}</span> ${dd} since your last investment`:'You invested today'}</h2><p class="mut sm">${d>0?'Last investment: SIP of ₹1,000 (dummy). No rush. Plan the next one around payday, or talk to someone first.':'Your next payday check-in is set.'}</p><div class="brow">${btn('go','Plan my next investment',{v:'pay'})}${btn('go','Not sure? Speak to an advisor',{v:'call',sec:1})}</div></section>
+<section aria-labelledby="rv"><h2 id="rv">Recently viewed</h2><div class="rv">${rvi('S','SHARIA…',-1.35)}${rvi('N','NVDA',1.17)}${rvi('A','AHCL',-4.69)}</div></section>
+<section aria-labelledby="pp"><div class="sm" style="display:flex;align-items:center;gap:6px"><span class="live" aria-hidden="true"></span><b>LIVE</b></div><div class="row"><h2 id="pp" style="margin:4px 0 10px">Popular US Stocks &amp; ETFs</h2><button type="button" class="lnk" data-a="out" data-v="More US stocks">See more ›</button></div><div class="pop">${pop('N','NVIDIA','$120.65',1.40,1.17)}${pop('S','SpaceX','$147.78',-1.43,-0.96)}</div></section>
+<nav class="bnav" aria-label="Main">${nv('Stocks','<path d="M4 17l5-6 4 4 7-9"/>',1)}${nv('F&amp;O','<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 12h16"/>')}${nv('Mutual Funds','<circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/>')}${nv('Loans','<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>')}</nav>`}
+const V={
+home:()=>homeView(),
+out:()=>`${backOnly}${H1(S.out)}<p class="mut">This part isn’t in the prototype. It covers the payday plan and the advisor call.</p>${btn('go','Back to Stocks',{v:'home'})}`,
+pay:()=>`${bar()}${H1('When do you get paid?')}<p class="mut">We’ll build the plan around that day.</p>
+<div class="chips" role="group" aria-labelledby="h1">${['1st','5th','7th','Last working day','Other'].map(x=>chip(x,'pay',x,S.pay===x)).join('')}</div>
+${S.pay==='Other'?`<div class="fld"><label for="in1">Day of the month, 1 to 31</label><input id="in1" type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-in="custom" value="${S.custom}"></div>`:''}
+${nextBtn('Continue')}`,
+left:()=>`${bar()}${H1('About how much is left each month?')}<p class="mut" id="ld">After rent, bills and your usual spending. A rough number is fine.</p>
+<div class="fld"><label for="in2">Amount left, in rupees</label><input id="in2" type="text" inputmode="numeric" autocomplete="off" aria-describedby="ld" data-in="left" value="${S.left}"></div>
+<div class="chips" role="group" aria-label="Quick amounts">${[2000,5000,10000].map(x=>chip(inr(x),'leftchip',x,+S.left===x)).join('')}</div>
+${nextBtn('Continue')}`,
+low:()=>`${bar()}${H1('Nothing to invest yet, and that’s fine')}<p class="mut">With less than ₹500 left, there’s no pressure to start. Your SIP keeps running.</p><div class="note">Planned for later: a simple budget view to help you find room each month.</div>${btn('back','Change the amount',{sec:1})}`,
+goal:()=>`${bar()}${H1('What are you saving for?')}<p class="mut">Pick the closest one. You can change it later.</p>
+<div class="chips" role="group" aria-labelledby="h1">${['Buy a house','Buy a car','A trip','Family security','Not sure yet'].map(x=>chip(x,'goal',x,S.goal===x)).join('')}</div>
+<div role="group" aria-labelledby="hs"><h2 id="hs">How soon might you need it?</h2><div class="chips">${[[3,'Within 3 years'],[5,'About 5 years'],[10,'10 years or more']].map(x=>chip(x[1],'yrs',x[0],S.yrs===x[0])).join('')}</div></div>
+${nextBtn('Continue')}`,
+plan:()=>{const l=+S.left,o=[.25,.5,.75].map(p=>Math.max(100,Math.round(l*p/100)*100));return `${bar()}${H1('Set aside what feels right')}<p class="mut">You have about ${inr(l)} left. You choose how much goes to ${goalLabel()} on ${payLabel()}. The quick picks are shortcuts, not recommendations.</p>
+<div class="chips" role="group" aria-label="Quick picks">${o.map(x=>chip(inr(x),'amt',x,S.amt===x)).join('')}</div>
+<div class="fld"><label for="in3">Or type your own amount, in rupees</label><input id="in3" type="text" inputmode="numeric" autocomplete="off" data-in="amt" value="${o.includes(S.amt)||!S.amt?'':S.amt}"></div>
+<div id="ill" aria-live="polite">${ill()}</div>
+<details class="card"${S.det?' open':''}><summary>Ways to invest, explained</summary><dl class="sm"><dt><b>SIP</b></dt><dd>A fixed amount goes in every month, automatically.</dd><dt><b>One-time amount</b></dt><dd>Money you put in once, whenever you choose.</dd><dt><b>Funds and ETFs</b></dt><dd>One purchase spreads your money across many companies. An ETF trades like a share.</dd><dt><b>Stocks</b></dt><dd>Part-ownership of a single company. Prices can swing more than a fund’s.</dd></dl><p class="mut sm" style="margin:8px 0 0">No picks here. You decide, and an advisor can talk it through if you want.</p></details>
+<div role="group" aria-labelledby="hd"><h2 id="hd">Where should it go?</h2><div class="chips">${chip('Top up my SIP (dummy)','dest','topup',S.dest==='topup')}${chip('A one-time amount','dest','once',S.dest==='once')}${chip('I’ll choose myself later','dest','self',S.dest==='self')}</div></div>
+${nextBtn('Continue')}`},
+setup:()=>`${bar()}${H1('How should payday work?')}<p class="mut">Turn on one or both. You confirm the amount each time.</p>
+${tg('remind','Payday reminder',`One message a month, on ${payLabel()}. Stop anytime. Pay with one tap by UPI.`)}
+${tg('auto','AutoPay','Your bank can take up to 21 days to approve, so we start it now.',S.auto?'<ol class="stage" aria-label="AutoPay status"><li class="on" aria-current="step">Requested</li><li>Bank approval</li><li>Active</li></ol>':'')}
+${S.amt>15000?'<div class="note">UPI payments are capped at ₹15,000. For this amount, pay by netbanking or split it into two.</div>':''}
+${nextBtn('Save my payday plan')}`,
+done:()=>`${H1('Your payday plan is saved')}
+<div class="card"><p><b>${payLabel()}</b>: set aside <b>${inr(S.amt)}</b> toward ${goalLabel()}.</p><p class="mut sm" style="margin:0">${S.remind?'Reminder on. ':''}${S.auto?'AutoPay requested, approval pending.':''}</p></div>
+<section class="card" aria-labelledby="hq"><h2 id="hq" style="margin-top:0">Want to talk it through?</h2><p class="mut sm">A free intro call with an advisor. Optional, and no pressure to buy anything.</p>${btn('go','Book a free intro call',{v:'call',sec:1})}</section>
+${btn('go','See the payday check-in',{v:'push'})}`,
+call:()=>S.slot==='done'?`${H1('Call booked')}<p class="mut">Your intro call is on the calendar (dummy). No recommendations are given in this prototype.</p>${btn('go','Back to my plan',{v:'done'})}`:
+`${backOnly}${H1('Book your free intro call')}<p class="mut">Seven quick questions, no right answers. The advisor reads them first so the call starts where you are.</p>
+<div role="group" aria-labelledby="ht"><h2 id="ht">Pick a time</h2><div class="chips">${['Sat 10:00','Sun 11:00','Mon 18:00'].map(x=>chip(x,'slot',x,S.slot===x)).join('')}</div></div>
+${QS.map(([k,t,o])=>`<div role="group" aria-labelledby="h-${k}"><h2 id="h-${k}">${t}</h2><div class="chips">${o.map(x=>chip(x,k,x,S[k]===x)).join('')}</div></div>`).join('')}
+<label class="row sm" style="margin:8px 0"><span>Share my answers with the advisor</span><input type="checkbox" data-a="tg" data-v="ok" ${S.ok?'checked':''}></label>
+${nextBtn('Book call','book')}`,
+push:()=>{const a=S.amt||2000;return `<h1 id="h1" tabindex="-1" class="sr">Payday notification preview</h1><div class="lock"><div class="t">9:00</div><div class="sm">Payday</div><button type="button" class="ntf" data-a="go" data-v="payday"><b class="sm">Payday check-in</b><div>Ready to set aside ${inr(a)} toward ${goalLabel()}? Confirm or change it.</div></button></div><p class="mut sm">Tap the message, like on a phone.</p>`},
+payday:()=>{if(!S.amt)S.amt=2000;return `${backOnly}${H1('It’s payday')}<p class="mut">Set aside for ${goalLabel()} this month.</p>
+<div class="card" style="text-align:center"><div class="big" id="amtv" role="status">${inr(S.amt)}</div><div class="stp"><button type="button" data-a="step" data-v="-500" aria-label="Decrease by 500 rupees">−</button><button type="button" data-a="step" data-v="500" aria-label="Increase by 500 rupees">+</button></div><div class="mut sm">Change in steps of ₹500</div></div>
+<label class="row sm" style="margin-bottom:6px"><span>Simulate a failed payment (prototype only)</span><input type="checkbox" data-a="tg" data-v="fail" ${S.fail?'checked':''}></label>
+${btn('pay2','Confirm and pay with UPI')}${btn('go','Skip this month',{v:'skipped',sec:1})}`},
+failed:()=>`${H1('Payment didn’t go through')}<div class="note">Your bank declined the request. Nothing was taken from your account (dummy).</div><p class="mut">You can try again or pay another way. Your plan stays as it is.</p>${btn('retry','Try again')}${btn('alt','Pay by netbanking',{sec:1})}`,
+paid:()=>`${H1('Done. Investment made')}<div class="card"><p><b>${inr(S.amt)}</b> set aside toward ${goalLabel()} (dummy).</p><p class="mut sm" style="margin:0">Next check-in on ${payLabel()} next month.</p></div>${btn('go','Back to home',{v:'home'})}`,
+skipped:()=>`${H1('Skipped, no problem')}<p class="mut">We’ll check in on ${payLabel()} next month. Your SIP keeps running.</p>${btn('go','Back to home',{v:'home'})}`
+};
+function R(h){const ae=document.activeElement;let key=null;if(!h&&ae&&M.contains(ae)){if(ae.dataset.a&&ae.dataset.v!==undefined)key=`[data-a="${ae.dataset.a}"][data-v="${ae.dataset.v}"]`;else if(ae.dataset.in)key=`[data-in="${ae.dataset.in}"]`}
+M.innerHTML=V[S.s]();const t=M.querySelector('h1');document.title=(t?t.textContent+' - ':'')+'Payday Plan prototype';
+if(h){window.scrollTo(0,0);if(t)t.focus({preventScroll:true})}else if(key){const e=M.querySelector(key);if(e)e.focus()}}
+function go(s,back){if(!back&&S.s!==s)S.h.push(S.s);S.s=s;R(true)}
+function nx(){const b=document.getElementById('nx'),h=document.getElementById('hint');if(!b)return;const ok=valid();b.setAttribute('aria-disabled',ok?'false':'true');b.classList.toggle('dis',!ok);if(ok)b.removeAttribute('aria-describedby');else b.setAttribute('aria-describedby','hint');if(h)h.textContent=ok?'':msg()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.type==='checkbox'||t.getAttribute('aria-disabled')==='true')return;const a=t.dataset.a,v=t.dataset.v;
+if(a==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}
+else if(a==='out'){S.out=v.replace('&amp;','&');go('out')}
+else if(a==='go')go(v);
+else if(a==='back')go(S.h.pop()||'home',true);
+else if(a==='reset'){Object.assign(S,{det:false,days:12,s:'home',h:[],pay:null,custom:'',left:'',goal:null,yrs:5,amt:0,dest:'topup',remind:true,auto:false,slot:null,q1:null,q2:null,q3:null,q4:null,q5:null,q6:null,q7:null,ok:false,fail:false});R(true)}
+else if(a==='pay'){S.pay=v;R();if(v==='Other'){const i=document.getElementById('in1');if(i)i.focus()}}
+else if(a==='leftchip'){S.left=v;R()}
+else if(a==='goal'){S.goal=v;R()}
+else if(a==='yrs'){S.yrs=+v;R()}
+else if(a==='amt'){S.amt=+v;R()}
+else if(a==='dest'){S.dest=v;R()}
+else if(a==='slot'||/^q\d$/.test(a)){S[a]=v;R()}
+else if(a==='step'){S.amt=Math.max(0,S.amt+ +v);document.getElementById('amtv').textContent=inr(S.amt)}
+else if(a==='next'){go({pay:'left',left:+S.left<500?'low':'goal',goal:'plan',plan:'setup',setup:'done'}[S.s])}
+else if(a==='book'){S.slot='done';R(true)}
+else if(a==='pay2'){if(!S.fail)S.days=0;go(S.fail?'failed':'paid')}
+else if(a==='retry'){S.fail=false;S.days=0;go('paid')}
+else if(a==='alt'){S.days=0;go('paid')}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='tg'){S[t.dataset.v]=t.checked;R()}});
+document.addEventListener('input',e=>{const k=e.target.dataset.in;if(!k)return;const v=e.target.value.replace(/\D/g,'');e.target.value=v;
+if(k==='custom')S.custom=v;else if(k==='left')S.left=v;else if(k==='amt'){S.amt=+v;const i=document.getElementById('ill');if(i)i.innerHTML=ill()}
+nx()});
+document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')S.det=e.target.open},true);
+R(true);
+</script>
+</body>
+</html>
